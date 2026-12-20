@@ -54,3 +54,11 @@ The site is deployed under the existing authenticated Operations Portal route:
 `https://ops.reazromen.com/vending/`
 
 The route is protected by the existing Authelia edge authentication. No public authentication bypass is configured.
+
+## bKash payment integration
+
+The checkout offers bKash and cash-at-machine choices. The bKash button calls the server API at `POST /vending-api/payments/bkash/create`; the browser never receives merchant secrets. The backend creates a bKash-hosted checkout URL, handles the return callback, executes or queries the transaction, and exposes order status at `GET /vending-api/orders/:orderId`.
+
+The backend implementation and setup contract are in `backend/`. It is not live until the PostgreSQL schema and payment API service are deployed, the Caddy `/vending-api/*` route is configured (with the callback reachable by bKash), and bKash merchant credentials are provisioned into the server's protected environment.
+
+**Important:** The browser's bKash button is wired to that API contract, but it will report that payment service is unavailable until the backend route is deployed. Do not accept live customer payments before sandbox testing and merchant production onboarding are complete.
