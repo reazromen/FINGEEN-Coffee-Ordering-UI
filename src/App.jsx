@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight, ArrowUpRight, Check, CheckCircle2, Clock3, Coffee, CupSoda,
   Flame, Heart, Home, MapPin, Minus, PackageCheck, Plus, Search, ShoppingBag,
-  Sparkles, Star, UserRound, X, CreditCard, ChevronRight, LoaderCircle, ShieldCheck,
+  Sparkles, Star, UserRound, X, CreditCard, ChevronRight,
 } from 'lucide-react';
 
 const BASE = import.meta.env.BASE_URL;
@@ -38,7 +38,6 @@ function App() {
   const [saved,setSaved] = useState([]);
   const [activeOrder,setActiveOrder] = useState(null);
   const [paymentMethod,setPaymentMethod] = useState('cash');
-  const [paymentError,setPaymentError] = useState('');
   useEffect(() => { localStorage.setItem('fingeen-cart-v1',JSON.stringify(cart)); },[cart]);
   useEffect(() => { localStorage.setItem('fingeen-orders-v1',JSON.stringify(orders)); },[orders]);
   useEffect(() => {
@@ -127,7 +126,7 @@ function App() {
             <span className="bkash-wordmark">bKash</span><span className="payment-choice-copy"><b>Pay with bKash</b><small>Merchant integration not configured</small></span><span className="coming-soon-tag">COMING SOON</span>
           </div>
           <label className={'payment-choice ' + (paymentMethod === 'cash' ? 'choice-active' : '')}>
-            <input type="radio" name="paymentMethod" value="cash" checked={paymentMethod === 'cash'} onChange={() => { setPaymentMethod('cash'); setPaymentError(''); }} />
+            <input type="radio" name="paymentMethod" value="cash" checked={paymentMethod === 'cash'} onChange={() => { setPaymentMethod('cash'); }} />
             <span className="cash-wordmark"><CreditCard size={19}/></span><span className="payment-choice-copy"><b>Cash at machine</b><small>Preview only — validator not connected</small></span>
           </label>
         </div>
