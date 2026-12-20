@@ -40,18 +40,6 @@ function App() {
   const [paymentMethod,setPaymentMethod] = useState('cash');
   useEffect(() => { localStorage.setItem('fingeen-cart-v1',JSON.stringify(cart)); },[cart]);
   useEffect(() => { localStorage.setItem('fingeen-orders-v1',JSON.stringify(orders)); },[orders]);
-  useEffect(() => {
-    const orderId = new URLSearchParams(window.location.search).get('order');
-    if (!orderId) return;
-    setDrawer('tracking');
-    fetch('/vending-api/orders/' + encodeURIComponent(orderId))
-      .then(async (response) => {
-        const data = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(data.message || 'Could not retrieve payment status.');
-        setActiveOrder({ ...data, id: data.orderId || orderId, total: Number(data.total || data.amount || 0), mode: 'bkash', state: data.status || 'pending' });
-      })
-      .catch((error) => setPaymentError(error.message));
-  }, []);
   const visibleProducts = useMemo(() => products.filter((item) => {
     const inCategory = category==='All drinks' || item.category===category || item.tags.includes(category);
     return inCategory && (item.name+' '+item.note+' '+item.category).toLowerCase().includes(query.trim().toLowerCase());
@@ -130,7 +118,6 @@ function App() {
             <span className="cash-wordmark"><CreditCard size={19}/></span><span className="payment-choice-copy"><b>Cash at machine</b><small>Preview only — validator not connected</small></span>
           </label>
         </div>
-        {paymentError && <div className="payment-error" role="alert">{paymentError}</div>}
         <button className="primary-button wide" onClick={placePreviewOrder}>Continue with cash preview <ArrowRight size={17}/></button>
         <p className="preview-disclaimer">bKash is coming soon. Cash checkout creates a local preview order only; no payment or machine command is sent.</p></div>
       </>}</div>}
