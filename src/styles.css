@@ -21,3 +21,6 @@
 .paid-tag{font-size:8px;font-weight:800;letter-spacing:.08em;color:#087955;background:#e7f6ec;border:1px solid #cfe9d8;padding:5px 8px;border-radius:20px}
 .spin{animation:fingeen-spin 1s linear infinite}
 @keyframes fingeen-spin{to{transform:rotate(360deg)}}
+
+.payment-choice.payment-disabled{opacity:.72;background:#fbfbfb;border-style:dashed;cursor:not-allowed}
+.coming-soon-tag{font-size:7px;letter-spacing:.08em;font-weight:900;color:#a34b75;background:#fcebf2;border:1px solid #f3d5e2;border-radius:20px;padding:5px 7px;white-space:nowrap}
