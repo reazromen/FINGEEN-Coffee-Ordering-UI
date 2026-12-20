@@ -14,7 +14,9 @@ const required = (name) => {
 const pool = new Pool({ connectionString: required('DATABASE_URL'), max: 8 });
 const HOST = process.env.HOST || '127.0.0.1';
 const PORT = Number(process.env.PORT || 18124);
-const PUBLIC_ORIGIN = new URL(required('VENDING_PUBLIC_ORIGIN')).origin;
+const PUBLIC_ORIGIN_URL = new URL(required('VENDING_PUBLIC_ORIGIN'));
+if (PUBLIC_ORIGIN_URL.protocol !== 'https:') throw new Error('VENDING_PUBLIC_ORIGIN must use HTTPS');
+const PUBLIC_ORIGIN = PUBLIC_ORIGIN_URL.origin;
 const RETURN_URL = new URL(required('VENDING_RETURN_URL'));
 if (RETURN_URL.origin !== PUBLIC_ORIGIN || RETURN_URL.protocol !== 'https:') {
   throw new Error('VENDING_RETURN_URL must be an HTTPS URL on VENDING_PUBLIC_ORIGIN');
@@ -210,7 +212,9 @@ function redirectToOrder(response, orderId) {
 }
 
 async function createBkashPayment(request, response) {
-  const ip = request.socket.remoteAddress || 'unknown';
+  // Trust Cloudflare's client address only because this service must remain loopback-only behind Caddy/Cloudflare.
+  const forwardedIp = request.headers['cf-connecting-ip'] || request.headers['x-forwarded-for'];
+  const ip = (forwardedIp ? String(forwardedIp).split(',')[0].trim() : request.socket.remoteAddress) || 'unknown';
   if (!allowCreatePayment(ip)) return sendJson(response, 429, { message: 'Too many payment attempts. Please try again shortly.' });
   const input = await readJson(request);
   const items = normalizeItems(input.items);
