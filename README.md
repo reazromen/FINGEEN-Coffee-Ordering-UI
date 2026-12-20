@@ -1,142 +1,56 @@
-<div align="center">
-<img src="./public/assets/images/logo.png"/>
+# FINGEEN Coffee Ordering UI
 
-[![Tech Stack](https://skillicons.dev/icons?i=react,redux,tailwind,vercel)](#tech-stack)
+A mobile-first coffee ordering interface themed after the supplied FINGEEN reference: bright white canvas, emerald-green featured cards, editorial drink photography, clear categories, product customisation and a compact order-tracking flow.
 
-<h3 align="center"><b>jokopi</b> - Example App</h3>
-   <p align="center">
-   Open Source. Front-end.
-   </p>
+## Source foundation
 
-[Demo](https://jokopi-react.vercel.app/) · [Related Projects](#related-projects) · [Request Feature](#report-bug)
+Forked from [k1rana/jokopi-react](https://github.com/k1rana/jokopi-react), an open-source coffee-shop ordering frontend. Its upstream README lists product discovery, search/filter, cart, transactions, order history and admin order management. The upstream project declares the **ISC License**; the original source is retained in `upstream-jokopi/` for provenance and the upstream license is retained at `LICENSE`.
 
-</div>
+The FINGEEN interface was rebuilt as a modern Vite + React application with a separate presentation and customer-flow implementation.
 
-## Table of Contents
+## Run locally
 
-- [Overview](#overview)
-  - [Features](#features)
-- [Tech Stack](#tech-stack)
-- [Getting Started](#getting-started)
-  - [Prerequisites](#prerequisites)
-  - [Installation](#installation)
-- [Screenshots](#screenshots)
-- [Resources](#resources)
-- [Related Projects](#related-projects)
-- [License](#license)
-- [Report Bug](#report-bug)
+```bash
+npm install
+npm run dev
+```
 
-## Overview
+## Production build
 
-jokopi is a complete open-source app coffee shop ordering.
+```bash
+npm run build
+```
 
-This is an example application that shows how `jokopi` is applied to a react app.
+The production output is emitted to `dist/`. The Vite base path is configured for `/vending/`.
 
-Build using create react app.
+## Current capabilities
 
-You can build it by yourself
+- Responsive coffee menu with categories and search
+- Drink detail view with size, sugar and creamer options
+- Cart with quantity controls and locally persisted selections
+- Local preview order creation and preview-only order tracking
+- Saved drinks and recent preview orders stored in browser local storage
+- Keyboard focus styling and reduced-motion support
 
-### Features
+## Integration status
 
-- Login, Register, Forgot Password, Logout
-- Profile
-- History Order
-- Products (Search, Sort, Filter)
-- Cart
-- Transactions
-- Admin Dashboard
-- Manage Order (Admin)
-- etc.
+This is a **UI deployment**, not a connected vending transaction system. Customer cart and preview orders are stored only in the browser. Checkout does not take payment, send an order to the machine, or actuate hardware. Live order creation, note-validator payment, device telemetry, receipt/refund handling, authentication and machine control require backend API integration and hardware commissioning.
 
-## Tech Stack
+The interface currently uses sample menu items and sample prices. Confirm the menu, local pricing, machine recipe capabilities, tax/receipt rules and order state machine before accepting customer orders.
 
-- [React](https://react.dev/) & [React Router DOM](https://reactrouter.com/en/main)
-- [Redux](https://redux.js.org/) & [Redux Persist](https://www.npmjs.com/package/redux-persist) (Local Storage)
-- [TailwindCSS](https://tailwindcss.com/) & [DaisyUI](https://daisyui.com/)
-- [React Hot Toast](https://www.npmjs.com/package/react-hot-toast)
-- [Vercel](https://vercel.com/dashboard) for deploying demo
-- etc.
+## Image credits
 
-## Getting Started
+Product photography is downloaded locally from Unsplash and remains subject to the Unsplash License:
+- Madeline Liu — [Iced coffee in a clear plastic cup](https://unsplash.com/photos/iced-coffee-in-a-clear-plastic-cup-with-ice-8BayJLN_rUo)
+- Yasin Onuş — [Cold iced coffee with a straw](https://unsplash.com/photos/cold-iced-coffee-with-a-straw-on-a-table-qAUnF_LCtOg)
+- Mona Jain — [Pour-over coffee with ice](https://unsplash.com/photos/pour-over-coffee-brewing-with-ice-in-cup-qGKNTtQ1lEk)
+- Gaia & Co — [Iced coffee on a wooden table](https://unsplash.com/photos/iced-coffee-in-a-glass-on-a-wooden-table-RINd-WHrxRk)
+- Gaia & Co — [Iced coffee on marble](https://unsplash.com/photos/iced-coffee-on-a-marble-table-Migtbiy4OzI)
 
-### Prerequisites
+## Deployment
 
-You need to install some software to run this project
+The site is deployed under the existing authenticated Operations Portal route:
 
-- [Node.js](https://nodejs.org/en/download) (LTS version recommended, 14 or newer)
+`https://ops.reazromen.com/vending/`
 
-### Installation
-
-1. Clone this repository to your local
-
-   ```bash
-   git clone https://github.com/nyannss/jokopi-react.git
-   ```
-
-2. Change current directory
-
-   ```bash
-   cd jokopi-react
-   ```
-
-3. Install dependencies
-
-   If you using npm
-
-   ```bash
-   npm install
-   ```
-
-   If you using yarn
-
-   ```bash
-   yarn
-   ```
-
-4. Setup environment
-
-   ```env
-   REACT_APP_BACKEND_HOST = (your rest api host)
-   REACT_APP_WEBSITE_NAME = (your project name)
-   ```
-
-5. Running app
-
-   ```bash
-   npm start
-   ```
-
-## Screenshots
-
-<div style="display:flex;flex-wrap:wrap;gap:0.5rem">
-<img src="./public/assets/screenshots/1.png" width="370"/> 
-<img src="./public/assets/screenshots/2.png" width="370"/>
-<img src="./public/assets/screenshots/3.png" width="370"/>
-<img src="./public/assets/screenshots/4.png" width="370"/>
-<img src="./public/assets/screenshots/5.png" width="370"/>
-</div>
-
-## Resources
-
-Special thanks for providing resources such as icons and images.
-
-- [Flaticon](https://flaticon.com/)
-- [unDraw](https://undraw.co/)
-- [SVGRepo](https://svgrepo.com/)
-- and other sources.
-
-If there are resources that belong to you, please let me know, I will write it here.
-
-## Related Projects
-
-- [jokopi-express](https://github.com/nyannss/jokopi) - Rest API
-- [jokopi-react-native](https://github.com/nyannss/jokopi-react-native) - Android & iOS Application
-
-## License
-
-This project is licensed under the ISC License. See the [LICENSE](LICENSE) file for details.
-
-## Report Bug
-
-Any error report you can pull request
-or contact: <nyannss@proton.me>
+The route is protected by the existing Authelia edge authentication. No public authentication bypass is configured.
