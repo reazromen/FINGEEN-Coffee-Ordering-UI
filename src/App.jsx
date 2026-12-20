@@ -37,8 +37,7 @@ function App() {
   const [toast,setToast] = useState('');
   const [saved,setSaved] = useState([]);
   const [activeOrder,setActiveOrder] = useState(null);
-  const [paymentMethod,setPaymentMethod] = useState('bkash');
-  const [paymentBusy,setPaymentBusy] = useState(false);
+  const [paymentMethod,setPaymentMethod] = useState('cash');
   const [paymentError,setPaymentError] = useState('');
   useEffect(() => { localStorage.setItem('fingeen-cart-v1',JSON.stringify(cart)); },[cart]);
   useEffect(() => { localStorage.setItem('fingeen-orders-v1',JSON.stringify(orders)); },[orders]);
@@ -74,30 +73,6 @@ function App() {
     if(!cart.length)return;
     const order={id:'FG-'+String(Date.now()).slice(-6),items:cart,total:subtotal,createdAt:new Date().toISOString(),state:'confirmed',mode:'preview'};
     setOrders((current)=>[order,...current]); setActiveOrder(order); setCart([]); setDrawer('tracking'); notify('Preview order created');
-  }
-  async function payWithBkash() {
-    if (!cart.length || paymentBusy) return;
-    setPaymentBusy(true);
-    setPaymentError('');
-    try {
-      const response = await fetch('/vending-api/payments/bkash/create', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items: cart.map(({ id, qty, size, sugar, creamer }) => ({ id, qty, size, sugar, creamer })) }),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.message || 'bKash checkout could not be started.');
-      const checkoutUrl = new URL(data.checkoutUrl || data.bKashURL);
-      if (checkoutUrl.protocol !== 'https:' || !checkoutUrl.hostname.toLowerCase().endsWith('bkash.com')) {
-        throw new Error('The payment service returned an invalid checkout address.');
-      }
-      window.location.assign(checkoutUrl.href);
-    } catch (error) {
-      setPaymentError(error.message === 'Failed to fetch'
-        ? 'bKash service is not connected yet. The merchant payment service must be configured first.'
-        : error.message);
-      setPaymentBusy(false);
-    }
   }
   function toggleSaved(id) { setSaved((current)=>current.includes(id)?current.filter((x)=>x!==id):[...current,id]); }
   const tracking=activeOrder||orders[0]||null;
@@ -148,20 +123,17 @@ function App() {
       {drawer==='cart'&&<div className="drawer-body">{cart.length===0?<div className="empty-state"><span className="empty-cup"><Coffee size={30}/></span><h3>Your bag is taking a break.</h3><p>Add something delicious from the menu and it will show up here.</p><button className="primary-button" onClick={()=>setDrawer('')}>Explore menu <ArrowRight size={16}/></button></div>:<>
         <div className="cart-lines">{cart.map((item)=><div className="cart-line" key={item.key}><img src={BASE+'images/'+item.image} alt=""/><div className="cart-line-info"><b>{item.name}</b><small>{item.size} · {item.sugar} sugar · {item.creamer?'Creamy':'No creamer'}</small><strong>{money(item.price)}</strong></div><div className="quantity-control"><button onClick={()=>setQuantity(item.key,-1)} aria-label="Remove one"><Minus size={13}/></button><b>{item.qty}</b><button onClick={()=>setQuantity(item.key,1)} aria-label="Add one"><Plus size={13}/></button></div></div>)}</div>
         <div className="checkout-card"><div className="checkout-row"><span>Subtotal</span><b>{money(subtotal)}</b></div><div className="checkout-row"><span>Pickup</span><b className="green-text">Free</b></div><div className="checkout-total"><span>Total</span><b>{money(subtotal)}</b></div><div className="payment-methods" role="radiogroup" aria-label="Choose payment method">
-          <label className={'payment-choice ' + (paymentMethod === 'bkash' ? 'choice-active' : '')}>
-            <input type="radio" name="paymentMethod" value="bkash" checked={paymentMethod === 'bkash'} onChange={() => { setPaymentMethod('bkash'); setPaymentError(''); }} />
-            <span className="bkash-wordmark">bKash</span><span className="payment-choice-copy"><b>Pay with bKash</b><small>Secure wallet checkout</small></span><ShieldCheck size={17} className="payment-choice-icon" />
-          </label>
+          <div className="payment-choice payment-disabled" aria-disabled="true">
+            <span className="bkash-wordmark">bKash</span><span className="payment-choice-copy"><b>Pay with bKash</b><small>Merchant integration not configured</small></span><span className="coming-soon-tag">COMING SOON</span>
+          </div>
           <label className={'payment-choice ' + (paymentMethod === 'cash' ? 'choice-active' : '')}>
             <input type="radio" name="paymentMethod" value="cash" checked={paymentMethod === 'cash'} onChange={() => { setPaymentMethod('cash'); setPaymentError(''); }} />
-            <span className="cash-wordmark"><CreditCard size={19}/></span><span className="payment-choice-copy"><b>Cash at machine</b><small>Pay by inserting banknotes</small></span>
+            <span className="cash-wordmark"><CreditCard size={19}/></span><span className="payment-choice-copy"><b>Cash at machine</b><small>Preview only — validator not connected</small></span>
           </label>
         </div>
         {paymentError && <div className="payment-error" role="alert">{paymentError}</div>}
-        <button className="primary-button wide" disabled={paymentBusy} onClick={paymentMethod === 'bkash' ? payWithBkash : placePreviewOrder}>
-          {paymentBusy ? <><LoaderCircle size={16} className="spin"/> Connecting to bKash…</> : paymentMethod === 'bkash' ? <>Continue to bKash <ArrowRight size={17}/></> : <>Continue with cash <ArrowRight size={17}/></>}
-        </button>
-        <p className="preview-disclaimer">bKash payments are only confirmed after the server verifies the transaction with bKash. Cash checkout remains preview-only until the note validator is connected.</p></div>
+        <button className="primary-button wide" onClick={placePreviewOrder}>Continue with cash preview <ArrowRight size={17}/></button>
+        <p className="preview-disclaimer">bKash is coming soon. Cash checkout creates a local preview order only; no payment or machine command is sent.</p></div>
       </>}</div>}
       {drawer==='tracking'&&<div className="drawer-body">{tracking?<div className="tracking-card"><div className="tracking-top"><span className="order-code">ORDER {tracking.id}</span><span className={tracking.mode === 'bkash' ? 'paid-tag' : 'demo-tag'}>{tracking.mode === 'bkash' ? String(tracking.state || 'PENDING').toUpperCase() : 'PREVIEW'}</span></div><h3>Your coffee moment is on its way.</h3><p className="tracking-lede">This is a local preview order. Live machine tracking will appear here after the device API is connected.</p><div className="eta-card"><span className="eta-icon"><Clock3 size={20}/></span><div><small>ESTIMATED PICKUP</small><b>5–10 min</b></div><span className="eta-status">Demo</span></div><div className="timeline">{['Order received','Payment at machine','Preparing your coffee','Ready for pickup'].map((step,index)=><div className={`timeline-step ${index===0?'done':''}`} key={step}><span className="timeline-marker">{index===0?<Check size={12}/>:index+1}</span><div><b>{step}</b><small>{index===0?'Preview order saved on this device':index===1?'Waiting for note validator integration':index===2?'Waiting for machine connection':'Live pickup status will appear here'}</small></div></div>)}</div><div className="tracking-total"><span>{tracking.items.reduce((n,item)=>n+item.qty,0)} items · {money(tracking.total)}</span><b>FINGEEN Lab</b></div><button className="secondary-button wide" onClick={()=>setDrawer('')}>Back to menu <ArrowRight size={16}/></button></div>:<div className="empty-state"><span className="empty-cup"><PackageCheck size={30}/></span><h3>No orders just yet.</h3><p>Your orders will appear here after you place one.</p><button className="primary-button" onClick={()=>setDrawer('')}>Browse coffee <ArrowRight size={16}/></button></div>}{orders.length>1&&<div className="previous-orders"><b>Recent preview orders</b>{orders.slice(0,4).map((order)=><button key={order.id} onClick={()=>setActiveOrder(order)}><span>{order.id}<small>{new Date(order.createdAt).toLocaleDateString()}</small></span><strong>{money(order.total)}</strong><ChevronRight size={16}/></button>)}</div>}</div>}
       {drawer==='profile'&&<div className="drawer-body"><div className="profile-card"><div className="profile-avatar"><Coffee size={26}/></div><h3>Your coffee corner</h3><p>Keep your favourite drinks close. Sign-in and saved preferences will be connected to the customer API in the next integration step.</p><div className="profile-stat"><span>Saved drinks</span><b>{saved.length}</b></div><div className="profile-stat"><span>Preview orders</span><b>{orders.length}</b></div><div className="profile-stat"><span>Pickup point</span><b>FINGEEN Lab</b></div><button className="secondary-button wide" onClick={()=>setDrawer('')}>Back to menu <ArrowRight size={16}/></button></div></div>}
