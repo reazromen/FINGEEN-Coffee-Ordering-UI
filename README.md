@@ -57,8 +57,8 @@ The route is protected by the existing Authelia edge authentication. No public a
 
 ## bKash payment integration
 
-The checkout offers bKash and cash-at-machine choices. The bKash button calls the server API at `POST /vending-api/payments/bkash/create`; the browser never receives merchant secrets. The backend creates a bKash-hosted checkout URL, handles the return callback, executes or queries the transaction, and exposes order status at `GET /vending-api/orders/:orderId`.
+The checkout displays bKash as a disabled **Coming soon** payment placeholder. Cash-at-machine remains a local preview flow only. No payment request is sent and no credentials are required.
 
-The backend implementation and setup contract are in `backend/`. It is not live until the PostgreSQL schema and payment API service are deployed, the Caddy `/vending-api/*` route is configured (with the callback reachable by bKash), and bKash merchant credentials are provisioned into the server's protected environment.
+The optional server-side bKash integration scaffold and setup contract are in `backend/`. It is **not deployed or enabled**. Activating it later requires the PostgreSQL schema, payment API service, Caddy `/vending-api/*` routing (with a public provider callback), bKash sandbox/production merchant credentials, and end-to-end sandbox verification.
 
-**Important:** The browser's bKash button is wired to that API contract, but it will report that payment service is unavailable until the backend route is deployed. Do not accept live customer payments before sandbox testing and merchant production onboarding are complete.
+**Important:** Do not accept live customer payments or dispatch machine orders from this preview UI.
